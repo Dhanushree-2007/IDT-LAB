@@ -1,0 +1,52 @@
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+
+// Change 0x27 to 0x3F if LCD doesn't show
+LiquidCrystal_I2C lcd(0x27, 20, 4);
+
+const int sensorPin = 2;   // Signal from transistor
+const int ledPin    = 9;   // LED with resistor
+
+void setup() {
+  pinMode(sensorPin, INPUT_PULLUP); // IMPORTANT
+  pinMode(ledPin, OUTPUT);
+
+  digitalWrite(ledPin, LOW);
+
+  lcd.init();
+  lcd.backlight();
+
+  lcd.setCursor(0, 0);
+  lcd.print("   METAL DETECTOR   ");
+  lcd.setCursor(0, 2);
+  lcd.print("System Initializing");
+  delay(2000);
+  lcd.clear();
+}
+
+void loop() {
+  int sensorState = digitalRead(sensorPin);
+
+  // Remember: with INPUT_PULLUP
+  // LOW  = Metal detected
+  // HIGH = No metal
+
+  if (sensorState == LOW) {   // Metal detected
+    digitalWrite(ledPin, HIGH);
+
+    lcd.setCursor(0, 0);
+    lcd.print("METAL:  DETECTED   ");
+    lcd.setCursor(0, 1);
+    lcd.print("Status:  ALERT     ");
+  } 
+  else {                      // No metal
+    digitalWrite(ledPin, LOW);
+
+    lcd.setCursor(0, 0);
+    lcd.print("METAL:  NOT FOUND  ");
+    lcd.setCursor(0, 1);
+    lcd.print("Status:  SAFE      ");
+  }
+
+  delay(200);
+}
